@@ -107,8 +107,14 @@ n'accepte qu'un projet et une version déclarés, enregistre une opération
 asynchrone, puis vérifie le tag GitHub de la release, le manifeste et le SHA-256
 avant d'appeler l'installeur de la plateforme. Il n'accepte jamais de commande,
 d'URL ni de chemin venus du client. Il sait aussi relancer un service déclaré
-(`POST /api/v1/restart`) et installer un projet non compilé (stratégie
-`source-bundle`).
+(`POST /api/v1/restart`), installer un projet non compilé (stratégie
+`source-bundle`) et mettre à jour un **outil à clone git** (morfTools, morfPackages,
+liste `clone_targets` de la configuration) : l'agent avance le clone jusqu'au tag
+de la release par un fast-forward, après contrôle de l'origine, de l'arbre de
+travail et de la règle de downgrade, et revient au commit de départ si le fichier
+`VERSION` n'annonce pas la version demandée. Les bibliothèques vendorées (morfBeacon,
+morfDeploy) n'ont aucune cible : elles s'alignent avec la mise à jour des projets
+qui les embarquent.
 
 Par défaut, il refuse de se mettre à jour **lui-même**. Sous Linux, déclarer une
 cible `morfUpdate` avec `"self": true` active une succession en deux temps : il met

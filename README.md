@@ -109,7 +109,13 @@ manifest and SHA-256 before invoking the platform installer. It never accepts a
 client-provided command, URL or path.
 
 It can also restart a declared service (`POST /api/v1/restart`) and install a
-non-compiled project from a `source-bundle` archive (Linux).
+non-compiled project from a `source-bundle` archive (Linux), and update a **git
+clone tool** (morfTools, morfPackages; `clone_targets` list of the configuration):
+the agent fast-forwards the clone to the release tag after checking the origin,
+the working tree and the downgrade rule, and resets it to the starting commit if
+the `VERSION` file does not announce the requested version. Vendored libraries
+(morfBeacon, morfDeploy) have no target: they are aligned when the projects
+embedding them are updated.
 
 By default it refuses to update **itself**. On Linux this can be enabled by
 declaring a `morfUpdate` target with `"self": true`: the agent then switches to a
