@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [Unreleased]
+
+### Fixed
+
+- The clone update test (`morfupdate-clone`) failed on the Windows CI runner (MSYS2 git) with
+  only bare assertions in the log. It now prints the state and detail of every update, so the
+  reason of a refusal shows in the ctest output. The agent itself is unchanged.
+
 ## [0.11.0] - 2026-11-29
 
 ### Added

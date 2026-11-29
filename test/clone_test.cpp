@@ -74,7 +74,12 @@ UpdateOperation runUpdate(OperationStore& store, CloneUpdater& updater, const QS
                                             QStringLiteral("test"), false, &error, allowDowngrade);
     CHECK(!op.id.isEmpty());
     updater.run(op.id);
-    return *store.find(op.id);
+    const UpdateOperation done = *store.find(op.id);
+    // Cause visible dans le journal ctest (--output-on-failure) : sans elle, un echec sur
+    // un autre git (MSYS2 en CI) ne montrerait que les assertions, jamais le motif du refus.
+    std::fprintf(stderr, "update to %s: state=%d detail=%s\n", qPrintable(version),
+                 static_cast<int>(done.state), qPrintable(done.detail));
+    return done;
 }
 
 QString readVersion(const QString& dir) {
