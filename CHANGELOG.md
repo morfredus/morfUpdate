@@ -10,9 +10,11 @@ file at the repository root).
 
 ### Fixed
 
-- The clone update test (`morfupdate-clone`) failed on the Windows CI runner (MSYS2 git) with
-  only bare assertions in the log. It now prints the state and detail of every update, so the
-  reason of a refusal shows in the ctest output. The agent itself is unchanged.
+- Clone update: the release tag lookup used `git rev-parse <tag>^{commit}`, which the git of
+  the MSYS2 Windows CI runner answered with "tag not found" even though the tag was fetched.
+  It now uses `git rev-list -n 1 <tag>` (same commit, no special characters), and the git
+  message is kept in the failure detail.
+- The clone update test prints the state and detail of every update in the ctest log.
 
 ## [0.11.0] - 2026-11-29
 

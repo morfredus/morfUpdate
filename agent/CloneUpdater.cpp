@@ -180,11 +180,14 @@ void CloneUpdater::run(const QString& operationId) {
         return;
     }
     const QString tagRef = QStringLiteral("refs/tags/") + tag;
-    const GitResult tagCommit = git(dir, {QStringLiteral("rev-parse"), QStringLiteral("--verify"),
-                                          QStringLiteral("--quiet"),
-                                          tagRef + QStringLiteral("^{commit}")});
+    // rev-list -n 1 plutot que "rev-parse tag^{commit}" : meme resultat (commit pointe,
+    // tag annote ou leger) sans accolades ni accent circonflexe, que le git de MSYS2
+    // (runner Windows) ne recevait pas intacts. Le motif git est conserve dans le message.
+    const GitResult tagCommit = git(dir, {QStringLiteral("rev-list"), QStringLiteral("-n"),
+                                          QStringLiteral("1"), tagRef});
     if (!tagCommit.ok || tagCommit.out.size() != 40) {
-        fail(operationId, QStringLiteral("tag %1 not found on origin").arg(tag));
+        fail(operationId, QStringLiteral("tag %1 not found on origin (%2)")
+                              .arg(tag, tagCommit.ok ? tagCommit.out : tagCommit.err));
         return;
     }
     const GitResult head = git(dir, {QStringLiteral("rev-parse"), QStringLiteral("HEAD")});
