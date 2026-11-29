@@ -2,6 +2,19 @@
   "http_port": 8794,
   "bind_address": "127.0.0.1",
   "_comment": "Une cible ne declare que le QUOI, commun a toutes les plateformes : project = identifiant GitHub (celui que PhotoHub/morfMonitor envoient), service = nom du service (unite systemd sous Linux), repository = owner/repo, health_url = GET /healthz en boucle locale. Le COMMENT (gestionnaire de service + dossier d'installation) est DERIVE par l'agent selon SA plateforme : Linux => systemd + /opt/<service> ; Windows => tache planifiee (ou scm) + %ProgramData%/<service>. Ne PAS figer app_dir/service_manager ici : la meme config doit marcher sur Windows, Linux x64 et ARM64. AUTO-MISE A JOUR (Linux) : par defaut morfUpdate refuse de se mettre a jour lui-meme. Pour l'activer, declarer une cible morfUpdate avec \"self\": true (project morfUpdate, service morfupdate, repository morfredus/morfUpdate, health_url http://127.0.0.1:8794/healthz) : l'agent bascule alors sur la succession en deux temps (applieur systemd detache + rollback). A n'activer que sur un banc de test tant que ce chemin n'est pas valide en conditions reelles. service.py update n'ajoute JAMAIS d'entree dans une liste deja presente : pour aligner, sudo python3 service.py config push --force (depuis le clone), puis systemctl restart morfupdate.",
+  "_comment_clone_targets": "OUTILS A CLONE GIT (morfTools, morfPackages) : ni service ni paquet, l'outil vit sous la forme d'un clone git sur l'hote. La mise a jour avance ce clone jusqu'au tag vX.Y.Z de la release (git fetch puis merge --ff-only), apres controle de l'origine (owner/repo), de l'arbre propre et du fichier VERSION ; retour au commit de depart si le resultat ne correspond pas. project = identifiant envoye par morfMonitor, repository = owner/repo attendu sur l'origine, clone_dir = dossier du clone ('~/' = dossier de l'utilisateur qui execute l'agent, qui doit etre proprietaire du clone et pouvoir joindre l'origine sans mot de passe). Chemin d'exemple = disposition de production : l'adapter sur chaque machine (banc de test, clone voisin...). Les bibliotheques embarquees (morfBeacon, morfDeploy) n'ont volontairement aucune cible : elles s'alignent avec la mise a jour des projets qui les embarquent.",
+  "clone_targets": [
+    {
+      "project": "morfTools",
+      "repository": "morfredus/morfTools",
+      "clone_dir": "~/Codage/morfSystem/morfTools"
+    },
+    {
+      "project": "morfPackages",
+      "repository": "morfredus/morfPackages",
+      "clone_dir": "~/Codage/morfSystem/morfPackages"
+    }
+  ],
   "targets": [
     {
       "project": "morfAnalytics",

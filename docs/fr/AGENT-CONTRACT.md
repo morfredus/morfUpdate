@@ -136,6 +136,27 @@ Le `manifest.json` de la release déclare un bloc `install` :
 
 Un asset dont le format ne correspond pas à la stratégie déclarée est refusé.
 
+## Outils à clone git (`clone_targets`)
+
+Un outil comme morfTools ou morfPackages n'a ni service ni paquet : il vit sous la
+forme d'un clone git sur la machine. Il se déclare dans la liste `clone_targets` de
+la configuration de l'agent (projet, dépôt `owner/repo` attendu, dossier du clone ;
+`~/` désigne le dossier de l'utilisateur qui exécute l'agent). L'API est la même :
+`POST /api/v1/updates` avec `project` et `version`, même journal, mêmes états.
+
+L'agent contrôle l'origine du clone, l'arbre de travail (aucune modification
+locale), l'existence du tag `vX.Y.Z` après `git fetch --tags`, la possibilité d'un
+simple fast-forward et la règle de downgrade, puis exécute `git merge --ff-only`.
+Le résultat est constaté dans le fichier `VERSION` du clone ; s'il n'annonce pas la
+version demandée, le clone revient au commit de départ. Aucun helper privilégié :
+l'utilisateur de l'agent doit posséder le clone et joindre l'origine sans mot de
+passe. Il n'y a pas de redémarrage : les états `restarting` et `health_check` sont
+traversés pour garder le même suivi.
+
+Les bibliothèques embarquées (morfBeacon, morfDeploy) n'ont volontairement aucune
+cible : elles ne sont jamais installées seules et s'alignent avec la mise à jour des
+projets qui les embarquent.
+
 ## Auto-mise à jour (Linux, désactivée par défaut)
 
 Un agent ne peut pas constater lui-même le succès de son propre remplacement. Une

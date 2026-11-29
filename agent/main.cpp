@@ -6,6 +6,7 @@
 #include <QTextStream>
 #include <QThread>
 
+#include "CloneUpdater.h"
 #include "morfupdate/AgentConfig.h"
 #include "morfupdate/LocalApiServer.h"
 #include "morfupdate/OperationStore.h"
@@ -64,6 +65,28 @@ int main(int argc, char** argv) {
         errorLine(QStringLiteral("morfUpdate configuration refused: ") + error);
         return 2;
     }
+    // Outils a clone git (morfTools, morfPackages) : declares a part dans
+    // "clone_targets". On les inscrit aussi comme cibles (sans service ni health) pour
+    // que l'API les accepte avec la meme liste blanche ; l'aiguillage ci-dessous les
+    // envoie a CloneUpdater au lieu du moteur de paquets.
+    QHash<QString, morfupdate::CloneTarget> cloneTargets;
+    if (!morfupdate::CloneUpdater::load(configPath, &cloneTargets, &error)) {
+        errorLine(QStringLiteral("morfUpdate configuration refused: ") + error);
+        return 2;
+    }
+    for (const morfupdate::CloneTarget& clone : std::as_const(cloneTargets)) {
+        if (config.targets.contains(clone.project)) {
+            errorLine(QStringLiteral("morfUpdate configuration refused: %1 is both a service "
+                                     "target and a clone target").arg(clone.project));
+            return 2;
+        }
+        morfupdate::AgentTarget stub;
+        stub.project = clone.project;
+        stub.repository = clone.repository;
+        stub.appDir = clone.cloneDir;
+        stub.serviceManager = QStringLiteral("git-clone");
+        config.targets.insert(stub.project, stub);
+    }
     morfupdate::OperationStore operations(stateDirectory());
     if (!operations.load(&error)) {
         errorLine(QStringLiteral("morfUpdate operation journal refused: ") + error);
@@ -99,8 +122,16 @@ int main(int argc, char** argv) {
     QThread worker;
     engine.moveToThread(&worker);
     worker.start();
-    QObject::connect(&api, &morfupdate::LocalApiServer::operationQueued,
-                     &engine, &morfupdate::UpdateEngine::run, Qt::QueuedConnection);
+    morfupdate::CloneUpdater cloneUpdater(cloneTargets, &operations);
+    cloneUpdater.moveToThread(&worker);
+    // Aiguillage : meme file, meme thread (une seule operation a la fois), deux
+    // executeurs. Le contexte `engine` fait executer la lambda sur le worker.
+    QObject::connect(&api, &morfupdate::LocalApiServer::operationQueued, &engine,
+                     [&engine, &cloneUpdater, &operations](const QString& id) {
+                         const auto op = operations.find(id);
+                         if (op && cloneUpdater.handles(op->project)) cloneUpdater.run(id);
+                         else engine.run(id);
+                     }, Qt::QueuedConnection);
     QObject::connect(&api, &morfupdate::LocalApiServer::restartQueued,
                      &engine, &morfupdate::UpdateEngine::restart, Qt::QueuedConnection);
     QTextStream(stdout) << "morfUpdate agent listening on 127.0.0.1:" << api.port() << '\n';

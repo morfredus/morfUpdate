@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [0.11.0] - 2026-11-29
+
+### Added
+
+- Git clone update for tools (morfTools, morfPackages), which have no service and no package: the new `clone_targets` list in the agent configuration declares, per tool, the project name, the expected `owner/repo` and the clone directory. A request for such a project runs `git fetch --tags`, then `git merge --ff-only` to the release tag, after checking the origin of the clone, a clean working tree, the tag, fast-forward feasibility and the downgrade rule. The result is verified against the `VERSION` file of the clone, and the clone is reset to its starting commit if it does not announce the requested version. Same API, same operation journal, same states as for a service; no privileged helper involved. Implemented in `agent/` (`CloneUpdater`), so the vendored core is unchanged.
+- `morfupdate-clone-test`: ctest bench on a real local git origin (nominal update, downgrade, missing tag, dirty tree, diverged clone, wrong origin).
+
+### Notes
+
+- Vendored libraries (morfBeacon, morfDeploy) deliberately have no target: they are never installed on their own and are aligned when the projects embedding them are updated. morfUpdate itself is still excluded (no self-update solution yet).
+
 ## [0.10.1] - 2026-11-26
 
 ### Fixed

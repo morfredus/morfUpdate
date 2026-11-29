@@ -1,4 +1,5 @@
-add_executable(morfupdate-agent main.cpp)
+add_executable(morfupdate-agent main.cpp CloneUpdater.cpp CloneUpdater.h)
+target_include_directories(morfupdate-agent PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(morfupdate-agent PRIVATE morfUpdate::morfUpdate Qt6::Core Qt6::Network)
 set_target_properties(morfupdate-agent PROPERTIES
     OUTPUT_NAME morfupdate
