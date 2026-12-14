@@ -35,6 +35,12 @@
       "health_url": "http://127.0.0.1:8791/healthz"
     },
     {
+      "project": "morfGateway",
+      "service": "morfgateway",
+      "repository": "morfredus/morfGateway",
+      "health_url": "http://127.0.0.1:8795/healthz"
+    },
+    {
       "project": "morfMonitor",
       "service": "morfmonitor",
       "repository": "morfredus/morfMonitor",
