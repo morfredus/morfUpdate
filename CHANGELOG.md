@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [0.11.2] - 2026-12-25
+
+### Fixed
+
+- A service moved to another port is followed: when the configured health URL is silent or
+  answered by another program, the port announced by the service's local heartbeat is used.
+
 ## [0.11.1] - 2026-12-07
 
 ### Fixed

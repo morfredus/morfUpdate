@@ -14,3 +14,7 @@ if(MSVC)
     target_compile_options(morfupdate-clone-test PRIVATE /utf-8)
 endif()
 add_test(NAME morfupdate-clone COMMAND morfupdate-clone-test)
+
+add_executable(morfupdate-locator-test locator_test.cpp)
+target_link_libraries(morfupdate-locator-test PRIVATE morfUpdate::morfUpdate Qt6::Core Qt6::Network)
+add_test(NAME morfupdate-locator COMMAND morfupdate-locator-test)
