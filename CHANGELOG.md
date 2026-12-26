@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [0.12.0] - 2026-12-26
+
+### Added
+
+- `installFrenchTranslation()`: built-in French texts of the update window, for a French application without its own Qt catalog.
+
+### Changed
+
+- The download button reads "Download for my system". Run from an AppImage, the AppImage is offered before the `.deb`.
+
 ## [0.11.2] - 2026-12-25
 
 ### Fixed
